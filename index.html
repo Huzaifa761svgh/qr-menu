@@ -87,11 +87,21 @@ input[type=text],input[type=number],input[type=tel],select,textarea{width:100%;b
 textarea{padding:10px 12px;min-height:70px}
 .btn{border:0;border-radius:999px;padding:0 18px;font-weight:800;background:var(--accent);color:#fff}
 .btn.secondary{background:var(--surface2);color:var(--ink);border:1px solid var(--line)} .btn.green{background:#16A34A;color:#fff} .btn.danger{background:#FEF2F2;color:var(--red);border:1px solid #FECACA}
-.itemrow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.itemrow:last-child{border-bottom:0}
-.itemrow img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--surface2)}
-.itemrow .thumb{width:52px;height:52px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;font-weight:900;color:var(--accent)}
-.price-edit{display:flex;align-items:center;gap:6px} .price-edit input{width:90px;text-align:right;font-weight:800}
+.itemrow{display:flex;flex-direction:column;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.itemrow:last-child{border-bottom:0;padding-bottom:4px}
+.itemrow-top{display:flex;gap:12px;align-items:center;min-width:0}
+.itemrow-top img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--surface2);flex-shrink:0}
+.itemrow .thumb{width:56px;height:56px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;font-weight:900;color:var(--accent);flex-shrink:0}
+.itemrow-info{min-width:0;flex:1}
+.itemrow-info b{display:block;font-size:15px;line-height:1.3;word-break:break-word}
+.itemrow-meta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4;word-break:break-word}
+.itemrow-actions{display:flex;gap:8px;flex-wrap:wrap}
+.itemrow-actions .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:480px){.itemrow-actions .btn{font-size:11.5px;padding:0 6px}}
+.price-edit{display:flex;align-items:center;gap:8px;width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.price-edit .rs{font-weight:800;color:var(--muted);font-size:13px;padding-left:4px;flex-shrink:0}
+.price-edit input{flex:1;min-width:0;width:auto;text-align:right;font-weight:800;background:var(--surface)}
+.price-edit .btn{flex-shrink:0;min-width:76px}
 .switch{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:end center;z-index:9995;padding:12px 12px calc(18px + env(safe-area-inset-bottom,0px))}
 .modal.open{display:grid}
@@ -235,15 +245,6 @@ body.theme-idk .price{color:#E7C46A}
 
   <!-- OWNER -->
   <section class="panel" id="panel-owner">
-    <div class="modebox" style="background:var(--green-bg);border:1px solid var(--line)"><b>👑 Ye Owner wala view hai — sirf restaurant owner ke liye</b>Ye view usi waqt khulta hai jab owner ko diya gaya seedha link (bina table wala) khola jaye. Customer jab table ka QR scan karta hai to us ke paas <b>sirf Customer Menu</b> khulta hai — Owner Panel, QR Tables aur Copies &amp; Seller us ko bilkul nahi dikhte.</div>
-    <div class="section">
-      <h2>📋 Orders — Aaj Ka Record</h2><p class="sub">Customer jab menu se order karke WhatsApp par bhejta hai, to wahi order <b>yahan Owner Panel me bhi save</b> ho jata hai — WhatsApp se alag, apna hisaab. Yahan se check karo: <b>kitne order aaye, kon se table se aaye</b>, har order me kya kya tha aur total kitna bana. Order tayyar / serve ho jaye to usay <b>✓ Complete</b> kar do — jo pending hain wo alag nazar ayenge.</p>
-      <div class="sellerstats" id="orderStats"></div>
-      <div id="orderTableSummary"></div>
-      <div id="ordersList"></div>
-      <div id="ordersActions" style="margin-top:12px;display:none;gap:8px;flex-wrap:wrap"><button class="btn danger" id="clearOrdersBtn" onclick="clearOrders()">🗑 Saare Orders Clear Karo</button></div>
-    </div>
-
     <div class="section">
       <h2>Restaurant Settings</h2><p class="sub">Ye har buyer restaurant ke hisab se change hoga. Naam ya WhatsApp change karte hi poora menu aur order button update ho jata hai.</p>
       <div class="formgrid">
@@ -704,7 +705,7 @@ function renderCartBar(){var e=cartEntries();var n=e.reduce(function(a,x){return
 function renderOwner(){
   document.getElementById('ownerList').innerHTML=items.map(function(i){
     var thumb=i.img?'<img src="'+i.img+'" alt="" loading="lazy" decoding="async">':'<div class="thumb">'+i.name.charAt(0)+'</div>';
-    return '<div class="itemrow">'+thumb+'<div><b>'+esc(i.name)+'</b><div style="font-size:12px;color:var(--muted)">'+esc(i.cat)+(i.tag?' • '+esc(i.tag):'')+' • '+(i.avail?'<span style="color:var(--green);font-weight:800">Live</span>':'<span style="color:var(--red);font-weight:800">Hidden / Sold Out</span>')+'</div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" style="min-height:36px;font-size:12px" onclick="openEditItem('+i.id+')">✏️ Edit — Naam / Price / Photo</button><button class="btn secondary" style="min-height:36px;font-size:12px" onclick="toggleAvail('+i.id+')">'+(i.avail?'Sold Out Karo':'Live Karo')+'</button><button class="btn danger" style="min-height:36px;font-size:12px" onclick="delItem('+i.id+')">Delete</button></div></div><div class="price-edit"><span style="font-weight:800;color:var(--muted);font-size:12px">Rs</span><input type="number" id="price-'+i.id+'" value="'+i.price+'"><button class="btn" style="min-height:38px;font-size:12px" onclick="savePrice('+i.id+')">Save</button></div></div>'
+    return '<div class="itemrow"><div class="itemrow-top">'+thumb+'<div class="itemrow-info"><b>'+esc(i.name)+'</b><div class="itemrow-meta">'+esc(i.cat)+(i.tag?' • '+esc(i.tag):'')+' • '+(i.avail?'<span style="color:var(--green);font-weight:800">Live</span>':'<span style="color:var(--red);font-weight:800">Hidden / Sold Out</span>')+'</div></div></div><div class="itemrow-actions"><button class="btn" style="min-height:40px;font-size:12.5px" onclick="openEditItem('+i.id+')">✏️ Edit</button><button class="btn secondary" style="min-height:40px;font-size:12.5px" onclick="toggleAvail('+i.id+')">'+(i.avail?'Sold Out Karo':'Live Karo')+'</button><button class="btn danger" style="min-height:40px;font-size:12.5px" onclick="delItem('+i.id+')">Delete</button></div><div class="price-edit"><span class="rs">Rs</span><input type="number" id="price-'+i.id+'" value="'+i.price+'" aria-label="Price"><button class="btn" style="min-height:40px;font-size:13px" onclick="savePrice('+i.id+')">Save</button></div></div>'
   }).join('') || '<div class="empty">Koi item nahi — upar se naya add karo.</div>';
 }
 function savePrice(id){var v=parseInt(document.getElementById('price-'+id).value,10);if(!v||v<0){toast('Sahi price likho');return}var it=items.find(function(x){return x.id===id});it.price=v;toast(it.name+' ki price ab '+fmt(v)+' hai');renderAll()}
